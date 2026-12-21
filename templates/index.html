@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>EventPro - Event Management</title>
+  {{ head|safe }}
+</head>
+<body>
+  {{ navbar|safe }}
+  <main class="container-xxl py-3">
+    <section class="hero text-center mb-4">
+      <h1 class="display-4 fw-bold">Plan Events. Control Budgets. Approve with Confidence.</h1>
+      <p class="lead mb-4">EventPro connects guests and managers in one place, from event request and budget to final costing and approval.</p>
+      {% if session.get('user_id') %}
+        <a href="/dashboard" class="btn btn-light btn-lg px-4 m-1"><i class="bi bi-graph-up"></i> Go to Dashboard</a>
+      {% else %}
+        <a href="/guest_login" class="btn btn-light btn-lg px-4 m-1"><i class="bi bi-person"></i> Guest Login</a>
+        <a href="/manager_login" class="btn btn-outline-light btn-lg px-4 m-1"><i class="bi bi-person-badge"></i> Manager Login</a>
+        <a href="/register" class="btn btn-warning btn-lg px-4 m-1"><i class="bi bi-person-plus"></i> Register</a>
+      {% endif %}
+    </section>
+
+    <div class="row g-3 mb-4 text-center">
+      <div class="col-md-4"><div class="card p-3"><h2 class="fw-bold text-primary">{{ stats.events }}</h2><div class="text-muted">Events Planned</div></div></div>
+      <div class="col-md-4"><div class="card p-3"><h2 class="fw-bold text-primary">{{ stats.guests }}</h2><div class="text-muted">Registered Guests</div></div></div>
+      <div class="col-md-4"><div class="card p-3"><h2 class="fw-bold text-primary">{{ stats.approved }}</h2><div class="text-muted">Approved Events</div></div></div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-3"><div class="card h-100 p-3 text-center"><i class="bi bi-calendar-plus fs-1 text-primary"></i>
+        <h5 class="mt-2">Create Events</h5><p class="text-muted small mb-0">Guests create, edit and delete their events.</p></div></div>
+      <div class="col-md-3"><div class="card h-100 p-3 text-center"><i class="bi bi-wallet2 fs-1 text-primary"></i>
+        <h5 class="mt-2">Share Budget</h5><p class="text-muted small mb-0">Inform the current budget at any time.</p></div></div>
+      <div class="col-md-3"><div class="card h-100 p-3 text-center"><i class="bi bi-calculator fs-1 text-primary"></i>
+        <h5 class="mt-2">Manage Costs</h5><p class="text-muted small mb-0">Managers set prices and the final cost.</p></div></div>
+      <div class="col-md-3"><div class="card h-100 p-3 text-center"><i class="bi bi-patch-check fs-1 text-primary"></i>
+        <h5 class="mt-2">Approve</h5><p class="text-muted small mb-0">Guests approve the event with the final cost.</p></div></div>
+    </div>
+  </main>
+  {{ footer|safe }}
+</body>
+</html>

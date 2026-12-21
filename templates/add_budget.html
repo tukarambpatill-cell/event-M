@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Add Budget - EventPro</title>
+  {{ head|safe }}
+</head>
+<body>
+  {{ navbar|safe }}
+  <main class="container py-3" style="max-width:600px;">
+    <div class="card p-4">
+      <h4 class="page-title mb-3"><i class="bi bi-wallet2 text-primary"></i> Inform Current Budget</h4>
+      {% if events %}
+      <form method="post">
+        <div class="mb-3"><label class="form-label">Event</label>
+          <select name="event_id" class="form-select" required>
+            {% for e in events %}
+            <option value="{{ e['id'] }}">{{ e['title'] }} (current: {{ e['budget']|money }})</option>
+            {% endfor %}
+          </select></div>
+        <div class="mb-3"><label class="form-label">Budget Amount (₹)</label>
+          <input type="number" name="amount" min="1" step="0.01" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">Note</label>
+          <textarea name="note" rows="2" class="form-control" placeholder="Optional note for the manager"></textarea></div>
+        <button class="btn btn-primary w-100">Save Budget</button>
+      </form>
+      {% else %}
+      <div class="alert alert-info mb-0">You have no events yet. <a href="/add_event">Create an event</a> first.</div>
+      {% endif %}
+    </div>
+  </main>
+  {{ footer|safe }}
+</body>
+</html>

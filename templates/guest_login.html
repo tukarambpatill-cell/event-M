@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Guest Login - EventPro</title>
+  {{ head|safe }}
+</head>
+<body>
+  {{ navbar|safe }}
+  <main class="container py-3" style="max-width:440px;">
+    <div class="card p-4">
+      <h4 class="page-title text-center mb-3"><i class="bi bi-person text-primary"></i> Guest Login</h4>
+      <form method="post">
+        <div class="mb-3"><label class="form-label">Username</label>
+          <input type="text" name="username" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">Password</label>
+          <input type="password" name="password" class="form-control" required></div>
+        <button class="btn btn-primary w-100">Login</button>
+      </form>
+      <p class="text-center text-muted mt-3 mb-0">New here? <a href="/register">Register</a></p>
+    </div>
+  </main>
+  {{ footer|safe }}
+</body>
+</html>

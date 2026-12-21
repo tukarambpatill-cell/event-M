@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Chatbot - EventPro</title>
+  {{ head|safe }}
+</head>
+<body>
+  {{ navbar|safe }}
+  <main class="container py-3" style="max-width:900px;">
+    <h3 class="page-title mb-3"><i class="bi bi-robot text-primary"></i> Event Assistant</h3>
+
+    <div class="card p-4 mb-3">
+      <form method="post" class="row g-2 align-items-end">
+        <div class="col-md-9"><label class="form-label mb-1">Select a question</label>
+          <select name="question" class="form-select" required>
+            <option value="">-- Choose a question --</option>
+            {% for key, text in options.items() %}
+            <option value="{{ key }}" {{ 'selected' if selected == key else '' }}>{{ text }}</option>
+            {% endfor %}
+          </select></div>
+        <div class="col-md-3"><button class="btn btn-primary w-100"><i class="bi bi-send"></i> Get Answer</button></div>
+      </form>
+    </div>
+
+    {% if label %}
+    <div class="card p-4">
+      <div class="d-flex align-items-start gap-2 mb-3">
+        <span class="badge bg-primary rounded-pill p-2"><i class="bi bi-question-lg"></i></span>
+        <h6 class="mb-0 pt-1">{{ label }}</h6>
+      </div>
+      {% if rows %}
+      <div class="table-responsive">
+        <table class="table table-bordered align-middle mb-0">
+          <thead><tr>{% for c in columns %}<th>{{ c|replace('_', ' ') }}</th>{% endfor %}</tr></thead>
+          <tbody>
+            {% for r in rows %}
+            <tr>{% for v in r %}<td>{{ ('{:,.2f}'.format(v)) if v is float else v }}</td>{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="alert alert-info mb-0">No data found for this question.</div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </main>
+  {{ footer|safe }}
+</body>
+</html>

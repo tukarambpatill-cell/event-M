@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Dashboard - EventPro</title>
+  {{ head|safe }}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  {{ navbar|safe }}
+  <main class="container-xxl py-3">
+    <h3 class="page-title mb-3"><i class="bi bi-graph-up text-primary"></i> Analytics Dashboard</h3>
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-3 col-6"><div class="card stat-card p-3"><div class="d-flex align-items-center gap-3">
+        <div class="icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-calendar-event"></i></div>
+        <div><div class="text-muted small">Total Events</div><h4 class="mb-0">{{ k['n'] }}</h4></div></div></div></div>
+      <div class="col-md-3 col-6"><div class="card stat-card p-3"><div class="d-flex align-items-center gap-3">
+        <div class="icon bg-success bg-opacity-10 text-success"><i class="bi bi-patch-check"></i></div>
+        <div><div class="text-muted small">Approved</div><h4 class="mb-0">{{ k['approved'] }}</h4></div></div></div></div>
+      <div class="col-md-3 col-6"><div class="card stat-card p-3"><div class="d-flex align-items-center gap-3">
+        <div class="icon bg-info bg-opacity-10 text-info"><i class="bi bi-hourglass-split"></i></div>
+        <div><div class="text-muted small">Awaiting Approval</div><h4 class="mb-0">{{ k['awaiting'] }}</h4></div></div></div></div>
+      <div class="col-md-3 col-6"><div class="card stat-card p-3"><div class="d-flex align-items-center gap-3">
+        <div class="icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-wallet2"></i></div>
+        <div><div class="text-muted small">Total Budget</div><h5 class="mb-0">{{ k['budget']|money }}</h5></div></div></div></div>
+      <div class="col-md-3 col-6"><div class="card stat-card p-3"><div class="d-flex align-items-center gap-3">
+        <div class="icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-cash-coin"></i></div>
+        <div><div class="text-muted small">Total Final Cost</div><h5 class="mb-0">{{ k['cost']|money }}</h5></div></div></div></div>
+      {% if session['role'] == 'manager' %}
+      <div class="col-md-3 col-6"><div class="card stat-card p-3"><div class="d-flex align-items-center gap-3">
+        <div class="icon bg-secondary bg-opacity-10 text-secondary"><i class="bi bi-people"></i></div>
+        <div><div class="text-muted small">Registered Guests</div><h4 class="mb-0">{{ guests }}</h4></div></div></div></div>
+      {% endif %}
+    </div>
+
+    {% if k['n'] == 0 %}
+    <div class="alert alert-info">No events yet. Charts will appear once events are created.</div>
+    {% else %}
+    <div class="row g-3">
+      <div class="col-lg-8"><div class="card p-3"><h6>Budget vs Final Cost (latest events)</h6>
+        <canvas id="budgetChart" height="130"></canvas></div></div>
+      <div class="col-lg-4"><div class="card p-3"><h6>Events by Status</h6>
+        <canvas id="statusChart"></canvas></div></div>
+      <div class="col-lg-6"><div class="card p-3"><h6>Cost by Category</h6>
+        <canvas id="categoryChart" height="150"></canvas></div></div>
+      <div class="col-lg-6"><div class="card p-3"><h6>Events per Month</h6>
+        <canvas id="monthChart" height="150"></canvas></div></div>
+    </div>
+    {% endif %}
+  </main>
+  {{ footer|safe }}
+
+  {% if k['n'] > 0 %}
+  <script>
+    const d = {{ data|tojson }};
+    const palette = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#8b5cf6', '#ec4899', '#64748b'];
+    const statusColors = { Pending: '#f59e0b', Costed: '#06b6d4', Approved: '#10b981', Declined: '#ef4444' };
+
+    new Chart(document.getElementById('budgetChart'), {
+      type: 'bar',
+      data: { labels: d.event_labels, datasets: [
+        { label: 'Budget', data: d.event_budget, backgroundColor: '#4f46e5', borderRadius: 6 },
+        { label: 'Final Cost', data: d.event_cost, backgroundColor: '#f59e0b', borderRadius: 6 } ] },
+      options: { scales: { y: { beginAtZero: true } } }
+    });
+
+    new Chart(document.getElementById('statusChart'), {
+      type: 'doughnut',
+      data: { labels: d.status_labels, datasets: [{ data: d.status_counts,
+        backgroundColor: d.status_labels.map(s => statusColors[s] || '#64748b') }] },
+      options: { plugins: { legend: { position: 'bottom' } } }
+    });
+
+    new Chart(document.getElementById('categoryChart'), {
+      type: 'pie',
+      data: { labels: d.cat_labels, datasets: [{ data: d.cat_values, backgroundColor: palette }] },
+      options: { plugins: { legend: { position: 'right' } } }
+    });
+
+    new Chart(document.getElementById('monthChart'), {
+      type: 'line',
+      data: { labels: d.month_labels, datasets: [{ label: 'Events', data: d.month_counts,
+        borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,.15)', fill: true, tension: .3 }] },
+      options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+  </script>
+  {% endif %}
+</body>
+</html>

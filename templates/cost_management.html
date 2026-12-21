@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Cost Management - EventPro</title>
+  {{ head|safe }}
+</head>
+<body>
+  {{ navbar|safe }}
+  <main class="container-xxl py-3">
+    <h3 class="page-title mb-3"><i class="bi bi-calculator text-primary"></i> Cost Management</h3>
+
+    <div class="card p-3 mb-3">
+      <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-9"><label class="form-label mb-1">Select Event</label>
+          <select name="event_id" class="form-select" onchange="this.form.submit()">
+            <option value="">-- Choose an event --</option>
+            {% for e in events %}
+            <option value="{{ e['id'] }}" {{ 'selected' if selected and selected['id'] == e['id'] else '' }}>
+              {{ e['title'] }} &middot; {{ e['guest_name'] }} &middot; {{ e['event_date'] }}</option>
+            {% endfor %}
+          </select></div>
+        <div class="col-md-3"><button class="btn btn-primary w-100">Open</button></div>
+      </form>
+    </div>
+
+    {% if selected %}
+    {% set diff = selected['final_cost'] - selected['budget'] %}
+    <div class="row g-3 mb-3 text-center">
+      <div class="col-md-3"><div class="card p-3"><div class="text-muted small">Guest</div><h6 class="mb-0">{{ selected['guest_name'] }}</h6></div></div>
+      <div class="col-md-3"><div class="card p-3"><div class="text-muted small">Guest Budget</div><h6 class="mb-0">{{ selected['budget']|money }}</h6></div></div>
+      <div class="col-md-3"><div class="card p-3"><div class="text-muted small">Final Cost</div><h6 class="mb-0">{{ selected['final_cost']|money }}</h6></div></div>
+      <div class="col-md-3"><div class="card p-3"><div class="text-muted small">Status</div>
+        <span class="badge bg-{{ selected['status']|badge }} align-self-center">{{ selected['status'] }}</span></div></div>
+    </div>
+
+    {% if selected['final_cost'] > 0 and diff > 0 %}
+    <div class="alert alert-warning">The final cost is <strong>{{ diff|money }}</strong> above the guest's budget.</div>
+    {% elif selected['final_cost'] > 0 %}
+    <div class="alert alert-success">The final cost is within the guest's budget ({{ (-diff)|money }} remaining).</div>
+    {% endif %}
+
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <div class="card p-3">
+          <h5 class="mb-3">Cost Items &mdash; {{ selected['title'] }}</h5>
+          {% if costs %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead><tr><th>Item</th><th>Category</th><th>Qty</th><th>Unit Price</th><th>Total</th><th class="text-end">Actions</th></tr></thead>
+              <tbody>
+                {% for c in costs %}
+                <tr>
+                  <td>{{ c['item'] }}</td>
+                  <td><span class="badge bg-secondary">{{ c['category'] }}</span></td>
+                  <td>{{ c['quantity'] }}</td>
+                  <td>{{ c['unit_price']|money }}</td>
+                  <td>{{ (c['quantity'] * c['unit_price'])|money }}</td>
+                  <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('cost_management', event_id=selected['id'], edit=c['id']) }}"><i class="bi bi-pencil"></i></a>
+                    <form method="post" action="{{ url_for('delete_cost', cost_id=c['id']) }}" class="d-inline"
+                          onsubmit="return confirm('Delete this cost item?');">
+                      <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    </form>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+              <tfoot><tr class="table-light"><th colspan="4" class="text-end">Final Cost</th><th colspan="2">{{ selected['final_cost']|money }}</th></tr></tfoot>
+            </table>
+          </div>
+          {% else %}
+          <div class="alert alert-info mb-0">No costs added yet for this event.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card p-3">
+          <h5 class="mb-3">{{ 'Update Cost' if edit else 'Add Cost / Price' }}</h5>
+          <form method="post" action="{{ url_for('cost_management') }}">
+            <input type="hidden" name="event_id" value="{{ selected['id'] }}">
+            {% if edit %}<input type="hidden" name="cost_id" value="{{ edit['id'] }}">{% endif %}
+            <div class="mb-3"><label class="form-label">Item</label>
+              <input type="text" name="item" class="form-control" value="{{ edit['item'] if edit else '' }}" required></div>
+            <div class="mb-3"><label class="form-label">Category</label>
+              <select name="category" class="form-select">
+                {% for c in categories %}
+                <option value="{{ c }}" {{ 'selected' if edit and edit['category'] == c else '' }}>{{ c }}</option>
+                {% endfor %}
+              </select></div>
+            <div class="row">
+              <div class="col-5 mb-3"><label class="form-label">Quantity</label>
+                <input type="number" name="quantity" min="1" class="form-control" value="{{ edit['quantity'] if edit else 1 }}" required></div>
+              <div class="col-7 mb-3"><label class="form-label">Unit Price (₹)</label>
+                <input type="number" name="unit_price" min="0" step="0.01" class="form-control" value="{{ edit['unit_price'] if edit else '' }}" required></div>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-primary flex-fill">{{ 'Update Cost' if edit else 'Add Cost' }}</button>
+              {% if edit %}<a href="{{ url_for('cost_management', event_id=selected['id']) }}" class="btn btn-outline-secondary">Cancel</a>{% endif %}
+            </div>
+            <p class="text-muted small mt-3 mb-0">Any change recalculates the final cost and sends it to the guest for approval.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">Select an event to manage its prices and costs.</div>
+    {% endif %}
+  </main>
+  {{ footer|safe }}
+</body>
+</html>

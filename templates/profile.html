@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Profile - EventPro</title>
+  {{ head|safe }}
+</head>
+<body>
+  {{ navbar|safe }}
+  <main class="container py-3" style="max-width:560px;">
+    <div class="card p-4">
+      <h4 class="page-title text-center mb-1"><i class="bi bi-person-circle text-primary"></i> My Profile</h4>
+      <p class="text-center text-muted text-capitalize">{{ user['role'] }} &middot; {{ user['username'] }}</p>
+      <form method="post">
+        <div class="mb-3"><label class="form-label">Full Name</label>
+          <input type="text" name="name" class="form-control" value="{{ user['name'] }}" required></div>
+        <div class="row">
+          <div class="col-md-6 mb-3"><label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" value="{{ user['email'] }}" required></div>
+          <div class="col-md-6 mb-3"><label class="form-label">Phone</label>
+            <input type="text" name="phone" class="form-control" value="{{ user['phone'] }}" required></div>
+        </div>
+        <div class="mb-3"><label class="form-label">New Password <small class="text-muted">(leave blank to keep current)</small></label>
+          <input type="password" name="password" class="form-control"></div>
+        <button class="btn btn-primary w-100">Update Profile</button>
+      </form>
+    </div>
+  </main>
+  {{ footer|safe }}
+</body>
+</html>

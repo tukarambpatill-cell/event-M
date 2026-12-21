@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Events - EventPro</title>
+  {{ head|safe }}
+</head>
+<body>
+  {{ navbar|safe }}
+  <main class="container-xxl py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="page-title mb-0"><i class="bi bi-calendar-event text-primary"></i>
+        {{ 'My Events' if session['role'] == 'guest' else 'All Events' }}</h3>
+      {% if session['role'] == 'guest' %}
+      <a href="/add_event" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Add Event</a>
+      {% endif %}
+    </div>
+
+    <div class="card p-3 mb-3">
+      <form method="get" class="row g-2">
+        <div class="col-md-5"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by title, venue or guest..."></div>
+        <div class="col-md-2"><select name="status" class="form-select">
+          <option value="">All Status</option>
+          {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if status == s else '' }}>{{ s }}</option>{% endfor %}
+        </select></div>
+        <div class="col-md-3"><select name="type" class="form-select">
+          <option value="">All Types</option>
+          {% for t in types %}<option value="{{ t }}" {{ 'selected' if etype == t else '' }}>{{ t }}</option>{% endfor %}
+        </select></div>
+        <div class="col-md-2 d-flex gap-2">
+          <button class="btn btn-primary flex-fill"><i class="bi bi-search"></i></button>
+          <a href="/view_event" class="btn btn-outline-secondary flex-fill">Reset</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="card p-3">
+      {% if rows %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead><tr>
+            <th>Event</th>{% if session['role'] == 'manager' %}<th>Guest</th>{% endif %}
+            <th>Date</th><th>Venue</th><th>Guests</th><th>Budget</th><th>Final Cost</th><th>Status</th><th class="text-end">Actions</th>
+          </tr></thead>
+          <tbody>
+            {% for e in rows %}
+            <tr>
+              <td><div class="fw-semibold">{{ e['title'] }}</div><small class="text-muted">{{ e['event_type'] }}</small></td>
+              {% if session['role'] == 'manager' %}<td>{{ e['guest_name'] }}</td>{% endif %}
+              <td>{{ e['event_date'] }}</td>
+              <td>{{ e['venue'] }}</td>
+              <td>{{ e['guests_count'] }}</td>
+              <td>{{ e['budget']|money }}</td>
+              <td>{{ e['final_cost']|money if e['final_cost'] else '-' }}</td>
+              <td><span class="badge bg-{{ e['status']|badge }}">{{ e['status'] }}</span></td>
+              <td class="text-end text-nowrap">
+                {% if e['final_cost'] > 0 %}
+                <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#m{{ e['id'] }}" title="Cost details"><i class="bi bi-receipt"></i></button>
+                {% endif %}
+                {% if session['role'] == 'manager' %}
+                  <a href="{{ url_for('cost_management', event_id=e['id']) }}" class="btn btn-sm btn-outline-primary" title="Manage costs"><i class="bi bi-calculator"></i></a>
+                {% else %}
+                  {% if e['status'] == 'Approved' %}
+                    <span class="text-muted" title="Locked"><i class="bi bi-lock-fill"></i></span>
+                  {% else %}
+                    <a href="{{ url_for('add_event', id=e['id']) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                    <form method="post" action="{{ url_for('delete_event', event_id=e['id']) }}" class="d-inline"
+                          onsubmit="return confirm('Delete this event?');">
+                      <button class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                    </form>
+                  {% endif %}
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
+        <small class="text-muted">{{ total }} event(s) found</small>
+        {% if pages > 1 %}
+        <nav><ul class="pagination mb-0">
+          <li class="page-item {{ 'disabled' if page == 1 else '' }}"><a class="page-link" href="{{ url_for('view_event', page=page-1, q=q, status=status, type=etype) }}">Previous</a></li>
+          {% for p in range(1, pages + 1) %}
+          <li class="page-item {{ 'active' if p == page else '' }}"><a class="page-link" href="{{ url_for('view_event', page=p, q=q, status=status, type=etype) }}">{{ p }}</a></li>
+          {% endfor %}
+          <li class="page-item {{ 'disabled' if page == pages else '' }}"><a class="page-link" href="{{ url_for('view_event', page=page+1, q=q, status=status, type=etype) }}">Next</a></li>
+        </ul></nav>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="alert alert-info mb-0">No events found.</div>
+      {% endif %}
+    </div>
+
+    {% for e in rows %}
+    {% if e['final_cost'] > 0 %}
+    <div class="modal fade" id="m{{ e['id'] }}" tabindex="-1">
+      <div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title">{{ e['title'] }} &mdash; Cost Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <table class="table table-sm">
+            <thead><tr><th>Item</th><th>Category</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
+            <tbody>
+              {% for c in costs.get(e['id'], []) %}
+              <tr><td>{{ c['item'] }}</td><td>{{ c['category'] }}</td><td>{{ c['quantity'] }}</td>
+                  <td>{{ c['unit_price']|money }}</td><td>{{ (c['quantity'] * c['unit_price'])|money }}</td></tr>
+              {% endfor %}
+            </tbody>
+            <tfoot><tr><th colspan="4" class="text-end">Final Cost</th><th>{{ e['final_cost']|money }}</th></tr></tfoot>
+          </table>
+          <p class="mb-0 text-muted">Your budget: <strong>{{ e['budget']|money }}</strong></p>
+        </div>
+        <div class="modal-footer">
+          {% if session['role'] == 'guest' and e['status'] == 'Costed' %}
+          <form method="post" action="{{ url_for('event_decision', event_id=e['id']) }}">
+            <input type="hidden" name="decision" value="Declined">
+            <button class="btn btn-outline-danger"><i class="bi bi-x-circle"></i> Decline</button>
+          </form>
+          <form method="post" action="{{ url_for('event_decision', event_id=e['id']) }}">
+            <input type="hidden" name="decision" value="Approved">
+            <button class="btn btn-success"><i class="bi bi-check-circle"></i> Approve Final Cost</button>
+          </form>
+          {% else %}
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          {% endif %}
+        </div>
+      </div></div>
+    </div>
+    {% endif %}
+    {% endfor %}
+  </main>
+  {{ footer|safe }}
+</body>
+</html>

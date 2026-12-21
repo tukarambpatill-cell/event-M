@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Budgets - EventPro</title>
+  {{ head|safe }}
+</head>
+<body>
+  {{ navbar|safe }}
+  <main class="container-xxl py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="page-title mb-0"><i class="bi bi-cash-stack text-primary"></i> Budgets</h3>
+      {% if session['role'] == 'guest' %}
+      <a href="/add_budget" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Add Budget</a>
+      {% endif %}
+    </div>
+
+    <div class="card p-3 mb-3">
+      <form method="get" class="row g-2">
+        <div class="col-md-5"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by event, guest or note..."></div>
+        <div class="col-md-4"><select name="event" class="form-select">
+          <option value="">All Events</option>
+          {% for e in events %}<option value="{{ e['id'] }}" {{ 'selected' if ev == e['id'] else '' }}>{{ e['title'] }}</option>{% endfor %}
+        </select></div>
+        <div class="col-md-3 d-flex gap-2">
+          <button class="btn btn-primary flex-fill"><i class="bi bi-search"></i></button>
+          <a href="/view_budgets" class="btn btn-outline-secondary flex-fill">Reset</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="card p-3">
+      {% if rows %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead><tr>
+            <th>Date</th><th>Event</th>{% if session['role'] == 'manager' %}<th>Guest</th>{% endif %}
+            <th>Budget Informed</th><th>Note</th><th>Final Cost</th><th>Status</th>
+          </tr></thead>
+          <tbody>
+            {% for b in rows %}
+            <tr>
+              <td>{{ b['created_at'][:16] }}</td>
+              <td class="fw-semibold">{{ b['title'] }}</td>
+              {% if session['role'] == 'manager' %}<td>{{ b['guest_name'] }}</td>{% endif %}
+              <td>{{ b['amount']|money }}</td>
+              <td>{{ b['note'] or '-' }}</td>
+              <td>{{ b['final_cost']|money if b['final_cost'] else '-' }}</td>
+              <td><span class="badge bg-{{ b['status']|badge }}">{{ b['status'] }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
+        <small class="text-muted">{{ total }} record(s) found</small>
+        {% if pages > 1 %}
+        <nav><ul class="pagination mb-0">
+          <li class="page-item {{ 'disabled' if page == 1 else '' }}"><a class="page-link" href="{{ url_for('view_budgets', page=page-1, q=q, event=ev) }}">Previous</a></li>
+          {% for p in range(1, pages + 1) %}
+          <li class="page-item {{ 'active' if p == page else '' }}"><a class="page-link" href="{{ url_for('view_budgets', page=p, q=q, event=ev) }}">{{ p }}</a></li>
+          {% endfor %}
+          <li class="page-item {{ 'disabled' if page == pages else '' }}"><a class="page-link" href="{{ url_for('view_budgets', page=page+1, q=q, event=ev) }}">Next</a></li>
+        </ul></nav>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="alert alert-info mb-0">No budget records found.</div>
+      {% endif %}
+    </div>
+  </main>
+  {{ footer|safe }}
+</body>
+</html>
